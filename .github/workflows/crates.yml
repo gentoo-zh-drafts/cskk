@@ -1,16 +1,23 @@
 name: Sync with upstream
 on:
-  push:
-  schedule:
-    - cron: "12 * * * *"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "upstream tag to build, e.g. v0.85.0 (empty = every new tag)"
+        required: false
 
 jobs:
   sync-mirror:
     runs-on: ubuntu-latest
     steps:
+      # tag-filter is pasted into the action's bash unquoted
+      - name: Check tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: '[[ $TAG =~ ^[A-Za-z0-9._+/-]*$ ]]'
       - name: Update mirror
         uses: projg2/crate-dist-mirror-action@v2
         with:
           ssh-private-key: ${{ secrets.ssh_key }}
           directories: lru_ordered_map
+          tag-filter: ${{ inputs.tag || '*' }}
