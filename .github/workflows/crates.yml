@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "upstream tag to build, e.g. v0.85.0 (empty = every new tag)"
-        required: false
+        description: "upstream tag to build, e.g. v0.85.0"
+        required: true
 
 jobs:
   sync-mirror:
@@ -14,10 +14,10 @@ jobs:
       - name: Check tag
         env:
           TAG: ${{ inputs.tag }}
-        run: '[[ $TAG =~ ^[A-Za-z0-9._+/-]*$ ]]'
+        run: '[[ $TAG =~ ^[A-Za-z0-9._+/-]+$ ]]'
       - name: Update mirror
-        uses: projg2/crate-dist-mirror-action@v2
+        uses: gentoo-zh-drafts/crate-dist-mirror-action@e2d5677d5db8792db488f5cc09159fc9e40dfef9 # v2
         with:
           ssh-private-key: ${{ secrets.ssh_key }}
           directories: lru_ordered_map
-          tag-filter: ${{ inputs.tag || '*' }}
+          tag-filter: ${{ inputs.tag }}
